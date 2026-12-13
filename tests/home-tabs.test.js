@@ -15,11 +15,11 @@ test('homepage groups every tool into one of the five stable categories', () => 
     return result;
   }, {});
 
-  assert.equal(categories.length, 25);
+  assert.equal(categories.length, 26);
   assert.deepEqual(counts, {
     calculate: 2,
     datetime: 2,
-    development: 9,
+    development: 10,
     security: 9,
     text: 3,
   });

@@ -85,6 +85,7 @@ check_home() {
   check_contains 'index.html' './tools/20260810_timestamp-converter/' 'homepage missing timestamp converter link'
   check_contains 'index.html' './tools/20260811_token-inspector/' 'homepage missing token inspector link'
   check_contains 'index.html' './tools/20260811_image-converter/' 'homepage missing image converter link'
+  check_contains 'index.html' './tools/20261213_mp3-compressor/' 'homepage missing MP3 compressor link'
   check_contains 'index.html' './tools/20260811_encoding-converter/' 'homepage missing encoding converter link'
   check_contains 'index.html' './tools/20260928_url-codec/' 'homepage missing URL codec link'
   check_contains 'index.html' './tools/20260811_uuid-ulid-generator/' 'homepage missing UUID/ULID generator link'
@@ -123,6 +124,37 @@ check_image_converter() {
   check_contains "$directory/script.js" 'syncAspectDimensions' 'image converter missing linked aspect-ratio inputs'
   check_contains "$directory/style.css" 'isolation: isolate' 'image converter preview must not cover result controls'
   check_not_contains "$directory/script.js" 'innerHTML' 'image converter must render file data safely'
+}
+
+check_mp3_compressor() {
+  local directory='tools/20261213_mp3-compressor'
+  check_tool_page "$directory"
+  check_file "$directory/mp3-core.js"
+  check_file "$directory/worker.js"
+  check_file "$directory/vendor/lame-1.2.1.min.js"
+  check_file "$directory/vendor/LICENSE-lamejs-1.2.1.txt"
+  check_file "$directory/vendor/README.md"
+  check_contains "$directory/index.html" './vendor/lame-1.2.1.min.js' 'MP3 compressor must load local lamejs 1.2.1'
+  check_contains "$directory/index.html" 'id="audioInput"' 'MP3 compressor missing file input'
+  check_contains "$directory/index.html" 'multiple' 'MP3 compressor must support multiple files'
+  check_contains "$directory/index.html" 'id="demoAudioButton"' 'MP3 compressor missing demo MP3 generator control'
+  check_contains "$directory/index.html" 'id="bitrateSelect"' 'MP3 compressor missing bitrate selector'
+  check_contains "$directory/index.html" 'id="channelSelect"' 'MP3 compressor missing channel selector'
+  check_contains "$directory/index.html" 'id="sampleRateSelect"' 'MP3 compressor missing sample rate selector'
+  check_contains "$directory/index.html" 'id="suffixInput"' 'MP3 compressor missing filename suffix input'
+  check_contains "$directory/index.html" 'id="compressButton"' 'MP3 compressor missing compress control'
+  check_contains "$directory/index.html" 'id="cancelButton"' 'MP3 compressor missing cancel control'
+  check_contains "$directory/index.html" 'id="progressBar"' 'MP3 compressor missing progress indicator'
+  check_contains "$directory/index.html" 'id="resultList"' 'MP3 compressor missing result list'
+  check_contains "$directory/mp3-core.js" 'resolveEncodingParams' 'MP3 compressor missing parameter resolution core'
+  check_contains "$directory/mp3-core.js" 'sniffAudioHeaderBuffer' 'MP3 compressor missing audio header sniffer'
+  check_contains "$directory/mp3-core.js" 'encodePcmToMp3Buffer' 'MP3 compressor missing PCM-to-MP3 encoding core'
+  check_contains "$directory/script.js" 'decodeAudioData' 'MP3 compressor missing Web Audio decoding'
+  check_contains "$directory/script.js" 'new Worker' 'MP3 compressor must use a worker for background encoding'
+  check_contains "$directory/script.js" 'URL.createObjectURL' 'MP3 compressor missing local preview/download URLs'
+  check_contains "$directory/worker.js" 'lame-1.2.1.min.js' 'MP3 worker missing local lamejs bundle'
+  check_not_contains "$directory/script.js" 'innerHTML' 'MP3 compressor must render file data safely'
+  check_not_contains "$directory/mp3-core.js" 'eval\(|new Function' 'MP3 compressor must not execute dynamic code'
 }
 
 check_encoding_converter() {
@@ -617,6 +649,9 @@ case "$group" in
   image)
     check_image_converter
     ;;
+  mp3)
+    check_mp3_compressor
+    ;;
   encoding)
     check_encoding_converter
     ;;
@@ -668,6 +703,7 @@ case "$group" in
     check_timestamp_converter
     check_token_inspector
     check_image_converter
+    check_mp3_compressor
     check_encoding_converter
     check_json_yaml_converter
     check_qr_code_tool

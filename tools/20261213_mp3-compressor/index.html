@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="description" content="在浏览器本地批量压缩 MP3 音频体积，或将 WAV、FLAC、M4A、OGG 转码压缩为 MP3，支持码率预设、单声道转换与原声对比试听。" />
+  <link rel="icon" href="../../assets/icons/toolbox-mark.svg" type="image/svg+xml" />
+  <title>MP3 音频压缩工具｜实用工具集</title>
+  <link rel="stylesheet" href="../../assets/css/theme.css" />
+  <script src="../../assets/js/common.js"></script>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./vendor/lame-1.2.1.min.js" defer></script>
+  <script src="./mp3-core.js" defer></script>
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <a class="back-link" href="../../index.html">← 返回实用工具集</a>
+
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">LOCAL AUDIO COMPRESSOR</p>
+        <h1>MP3 音频压缩工具</h1>
+      </div>
+      <p class="subtitle">批量降低 MP3 码率与文件体积，或将 WAV、FLAC、M4A、OGG 转为轻量 MP3，支持原声对比试听。音频不会上传。</p>
+    </header>
+
+    <section class="workspace audio-workspace" aria-label="MP3 压缩工作区">
+      <section class="audio-panel file-panel" aria-labelledby="file-heading">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">SOURCE AUDIO</p>
+            <h2 id="file-heading">选择音频</h2>
+          </div>
+          <span class="count" id="fileCount">0 个</span>
+        </div>
+
+        <div class="audio-drop-zone" id="audioDropZone">
+          <input
+            class="visually-hidden"
+            id="audioInput"
+            type="file"
+            accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/flac,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,.mp3,.wav,.flac,.m4a,.aac,.ogg"
+            multiple
+          />
+          <div class="drop-actions">
+            <label class="button secondary-button file-select-button" for="audioInput">选择多个音频</label>
+            <button class="secondary-button" id="demoAudioButton" type="button">生成示例 MP3</button>
+          </div>
+          <p>或将音频文件拖放到这里</p>
+          <span>支持 MP3 批量瘦身（最多 20 个，单文件不超过 150 MB），也可将浏览器可解码的 WAV、FLAC、M4A、AAC、OGG 压缩为 MP3。</span>
+        </div>
+
+        <ul class="audio-file-list" id="audioFileList" aria-label="已选择音频">
+          <li class="file-list-empty">尚未选择音频文件。</li>
+        </ul>
+
+        <button class="secondary-button clear-files" id="clearFiles" type="button" disabled>清空列表</button>
+      </section>
+
+      <section class="audio-panel settings-panel" aria-labelledby="settings-heading">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">OUTPUT SETTINGS</p>
+            <h2 id="settings-heading">压缩参数</h2>
+          </div>
+          <span class="count">本地编码</span>
+        </div>
+
+        <fieldset class="preset-fieldset">
+          <legend>场景预设</legend>
+          <div class="preset-grid" id="presetGroup">
+            <button class="preset-button" type="button" data-preset="high" aria-pressed="false">高品质 192k</button>
+            <button class="preset-button" type="button" data-preset="standard" aria-pressed="true">标准 128k</button>
+            <button class="preset-button" type="button" data-preset="compact" aria-pressed="false">轻量 96k</button>
+            <button class="preset-button" type="button" data-preset="voice" aria-pressed="false">人声 64k</button>
+            <button class="preset-button" type="button" data-preset="extreme" aria-pressed="false">极限 32k</button>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="bitrateSelect">目标码率</label>
+          <select id="bitrateSelect">
+            <option value="32">32 kbps（极小体积）</option>
+            <option value="48">48 kbps（语音归档）</option>
+            <option value="64">64 kbps（人声推荐）</option>
+            <option value="80">80 kbps</option>
+            <option value="96">96 kbps（轻量音乐 / 播客）</option>
+            <option value="112">112 kbps</option>
+            <option value="128" selected>128 kbps（标准均衡）</option>
+            <option value="160">160 kbps</option>
+            <option value="192">192 kbps（高品质音乐）</option>
+            <option value="224">224 kbps</option>
+            <option value="256">256 kbps</option>
+            <option value="320">320 kbps（最高码率）</option>
+          </select>
+        </div>
+
+        <div class="settings-grid">
+          <div class="field">
+            <label for="channelSelect">输出声道</label>
+            <select id="channelSelect">
+              <option value="auto" selected>保持原声道（最多双声道）</option>
+              <option value="2">立体声（双声道）</option>
+              <option value="1">单声道（语音更省空间）</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sampleRateSelect">输出采样率</label>
+            <select id="sampleRateSelect">
+              <option value="auto">保持原采样率（最高 48 kHz）</option>
+              <option value="48000">48000 Hz</option>
+              <option value="44100" selected>44100 Hz（CD 标准）</option>
+              <option value="32000">32000 Hz</option>
+              <option value="24000">24000 Hz（语音常用）</option>
+              <option value="22050">22050 Hz</option>
+              <option value="16000">16000 Hz（窄带人声）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="suffixInput">导出文件名后缀</label>
+          <input
+            id="suffixInput"
+            type="text"
+            value="_{kbps}k"
+            maxlength="40"
+            placeholder="例如 _{kbps}k 或 _compressed"
+            aria-describedby="suffixHint"
+          />
+          <p class="helper-text" id="suffixHint">支持用 {kbps} 自动填入实际码率，输出文件扩展名固定为 .mp3。</p>
+        </div>
+
+        <div class="progress-panel" id="progressPanel" hidden>
+          <div class="progress-head">
+            <label id="progressLabel" for="progressBar">正在准备编码…</label>
+            <output id="progressPercent" for="progressBar">0%</output>
+          </div>
+          <progress id="progressBar" max="1" value="0">0%</progress>
+        </div>
+
+        <div class="actions settings-actions">
+          <button class="primary-button compress-button" id="compressButton" type="button" disabled>开始压缩</button>
+          <button class="secondary-button" id="cancelButton" type="button" hidden>取消压缩</button>
+        </div>
+        <p class="hint shortcut-hint">快捷键：⌘ / Ctrl + Enter</p>
+        <p class="status" id="compressionStatus" role="status" aria-live="polite">请先选择音频文件，或点击“生成示例 MP3”体验。</p>
+        <noscript><p class="status is-error">请启用 JavaScript 后使用此工具。</p></noscript>
+      </section>
+    </section>
+
+    <section class="panel compression-results" aria-labelledby="results-heading">
+      <div class="section-head results-heading-row">
+        <div>
+          <p class="section-kicker">COMPRESSED AUDIO</p>
+          <h2 id="results-heading">压缩结果</h2>
+        </div>
+        <div class="results-actions">
+          <span class="count" id="resultSummary">0 项</span>
+          <button class="secondary-button" id="downloadAll" type="button" disabled>下载全部</button>
+        </div>
+      </div>
+
+      <div class="empty-state" id="emptyState">压缩完成后，可在这里对比试听原音频与压缩后效果并下载 MP3。</div>
+      <div class="audio-result-list" id="resultList" hidden aria-live="polite"></div>
+    </section>
+
+    <section class="info-card" aria-labelledby="audio-note-heading">
+      <p class="section-kicker">编码原理与隐私</p>
+      <h2 id="audio-note-heading">本地 Web Audio 解码与 LAME 重编码，不上传音频</h2>
+      <p>MP3 体积主要由“音频时长 × 码率”决定：例如将 320 kbps 音乐压缩为 128 kbps 约可减小 60% 体积；会议、讲课等人声录音建议选择“人声 64k”（单声道、24 kHz），通常可减小 70%–85% 体积且人声清晰。若目标码率高于原音频平均码率，重新编码不会提升音质，反而可能增大文件。</p>
+      <p>重编码会生成新的 MP3 音频流，原文件中的专辑封面与 ID3 元数据标签不会保留。解码依赖当前浏览器的原生音频解码能力；MP3 编码使用本地固定版本的 <a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener noreferrer">lamejs 1.2.1</a>（基于 <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener noreferrer">LAME MP3 Encoder</a>，LGPL-3.0 许可证），全程在浏览器内离线执行。</p>
+    </section>
+  </main>
+
+  <div class="toast" data-toast role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

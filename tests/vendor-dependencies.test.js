@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '..');
 const vendorFiles = new Map([
@@ -14,6 +15,7 @@ const vendorFiles = new Map([
   ['tools/20260811_qr-code-tool/vendor/jsqr-1.4.0.js', 'bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859'],
   ['tools/20260811_json-yaml-converter/vendor/js-yaml-4.1.0.min.js', '45dc3dd03dc07a06705a2c2989b8c7f709013f04bd5386e3279d4e447f07ebd7'],
   ['tools/20260928_bcrypt-tool/vendor/bcryptjs-3.0.3.umd.js', 'ed01b52b436504d8bb7086d93fee4bd8edbb22d8ed88e1b456e0c604f30e79c4'],
+  ['tools/20261213_mp3-compressor/vendor/lame-1.2.1.min.js', '15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4'],
 ]);
 
 test('vendored runtime files retain their pinned content', () => {
@@ -41,6 +43,21 @@ test('vendored browser bundles expose their expected APIs', () => {
     assert.equal(typeof yaml.dump, 'function');
     assert.equal(typeof bcrypt.hashSync, 'function');
     assert.equal(typeof bcrypt.compareSync, 'function');
+
+    const lameContext = vm.createContext({
+      Float32Array,
+      Int8Array,
+      Int16Array,
+      Int32Array,
+      Math,
+      Uint8Array,
+    });
+    const lameSource = fs.readFileSync(
+      path.join(projectRoot, 'tools/20261213_mp3-compressor/vendor/lame-1.2.1.min.js'),
+      'utf8',
+    );
+    vm.runInContext(lameSource, lameContext);
+    assert.equal(typeof lameContext.lamejs?.Mp3Encoder, 'function');
   } finally {
     if (previousWindow === undefined) delete global.window;
     else global.window = previousWindow;
